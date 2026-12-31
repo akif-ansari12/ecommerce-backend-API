@@ -14,36 +14,35 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.urls import path, include
-from django.http import JsonResponse
 
-def home(request):
-    return JsonResponse({
-        "status": "running",
-        "project": "Ecommerce API",
-        "endpoints": [
-            "/api/auth/register/",
-            "/api/auth/login/",
-            "/api/products/",
-            "/api/orders/",
-            "/api/payments/",
-            "/api/reviews/",
-            "/api/cart/"
-
-        ]
-    })
 
 urlpatterns = [
-    path('', home),   
 
+    # Admin Panel
     path('admin/', admin.site.urls),
 
+    # Frontend - Storefront
+    path('', include('storefront.urls')),
+
+    # Authentication APIs
     path('api/auth/', include('accounts.urls')),
+
+    # Product APIs
     path('api/products/', include('products.urls')),
+
+    # Order APIs
     path('api/orders/', include('orders.urls')),
+
+    # Payment APIs
     path('api/payments/', include('payments.urls')),
+
+    # Review APIs
     path('api/reviews/', include('reviews.urls')),
+
+    # Cart APIs
     path('api/cart/', include('cart.urls')),
-    
+
 ]

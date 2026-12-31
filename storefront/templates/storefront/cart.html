@@ -1,0 +1,95 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart | ShopEase</title>
+    <link rel="stylesheet" href="{% static 'storefront/css/style.css' %}">
+    <style>
+        .cart-section {
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 22px;
+            margin: 18px 0;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.06);
+        }
+        .cart-total {
+            text-align: right;
+            margin-top: 30px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        @media(max-width:600px) {
+            .cart-item { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="logo">ShopEase.</a>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/#products">Products</a>
+        <a href="{% url 'buyer_cart' %}">My Cart</a>
+    </div>
+</nav>
+
+<section class="cart-section">
+    <p class="section-tag">YOUR SHOPPING</p>
+    <h1>My Shopping Cart</h1>
+
+    {% if items %}
+        {% for item in items %}
+        <div class="cart-item">
+            <div>
+                <h3>{{ item.product.name }}</h3>
+                <p>Price: ₹{{ item.product.price }}</p>
+                <p>Quantity: {{ item.quantity }}</p>
+            </div>
+            <div>
+                <strong>₹{% widthratio item.product.price 1 item.quantity %}</strong>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="cart-total">
+            Total: ₹{{ total|floatformat:2 }}
+        </div>
+        <p style="text-align:right; margin-top:20px;">
+            <a href="/" class="shop-btn">Continue Shopping</a>
+            <a href="{% url 'checkout' %}" class="shop-btn">
+    Proceed to Checkout
+</a>
+        </p>
+    {% else %}
+        <div class="empty-cart">
+            <h2>Your cart is empty!</h2>
+            <p>Looks like you haven't added anything yet.</p>
+            <br>
+            <a href="/" class="shop-btn">Explore Products</a>
+        </div>
+    {% endif %}
+</section>
+
+<footer>
+    <p>© 2026 ShopEase. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

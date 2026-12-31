@@ -1,0 +1,113 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Payment | ShopEase</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .payment-card {
+            background: white;
+            width: 90%;
+            max-width: 430px;
+            padding: 35px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,.08);
+        }
+        h2 { color: #222; }
+        .amount {
+            font-size: 30px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 22px 0;
+        }
+        .pay-btn {
+            width: 100%;
+            padding: 14px;
+            border: 0;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .pay-btn:hover { background: #1d4ed8; }
+        .note { color: #777; font-size: 13px; margin-top: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="payment-card">
+    <h2>ShopEase</h2>
+    <p>Complete your secure payment</p>
+
+    <div class="amount">₹{{ order.total_price|floatformat:2 }}</div>
+
+    <p>Order ID: #{{ order.id }}</p>
+
+    <button class="pay-btn" id="payButton">
+        Pay Now
+    </button>
+
+    <p class="note">Secure payment powered by Razorpay</p>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+    const options = {
+        key: "{{ razorpay_key_id|escapejs }}",
+        amount: "{{ amount_paise }}",
+        currency: "INR",
+        name: "ShopEase",
+        description: "Order #{{ order.id }}",
+        order_id: "{{ razorpay_order_id|escapejs }}",
+
+        handler: function (response) {
+            const form = document.createElement("form");
+            form.method = "POST";
+            form.action = "{% url 'verify_storefront_payment' %}";
+
+            const csrf = document.createElement("input");
+            csrf.type = "hidden";
+            csrf.name = "csrfmiddlewaretoken";
+            csrf.value = "{{ csrf_token }}";
+            form.appendChild(csrf);
+
+            for (const key in response) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = key;
+                input.value = response[key];
+                form.appendChild(input);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+        },
+
+        theme: {
+            color: "#2563eb"
+        }
+    };
+
+    document.getElementById("payButton").onclick = function () {
+        const razorpay = new Razorpay(options);
+        razorpay.open();
+    };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,199 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details | ShopEase</title>
+    <link rel="stylesheet" href="{% static 'storefront/css/style.css' %}">
+
+    <style>
+        .details-container {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .details-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.07);
+        }
+
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .success { background: #dcfce7; color: #15803d; }
+        .pending { background: #fef3c7; color: #92400e; }
+        .failed { background: #fee2e2; color: #b91c1c; }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 18px 0;
+            border-bottom: 1px solid #eee;
+            gap: 15px;
+        }
+
+        .payment-card {
+            background: #f8fafc;
+            padding: 20px;
+            margin-top: 25px;
+            border-radius: 10px;
+            line-height: 2;
+        }
+
+        .total-section {
+            text-align: right;
+            margin-top: 25px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            text-decoration: none;
+        }
+
+        @media(max-width:600px) {
+            .detail-item { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="/" class="logo">ShopEase.</a>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="{% url 'my_orders' %}">My Orders</a>
+        <a href="{% url 'buyer_cart' %}">My Cart</a>
+    </div>
+</nav>
+
+<section class="details-container">
+
+    <p class="section-tag">ORDER INFORMATION</p>
+    <h1>Order Details</h1>
+
+    <div class="details-card">
+
+        <div class="details-header">
+            <div>
+                <h2>Order #{{ order.id }}</h2>
+                <p>Placed on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+            </div>
+
+            {% if order.status == 'cancelled' %}
+                <span class="status failed">Cancelled</span>
+            {% elif order.status == 'pending' %}
+                <span class="status pending">Pending</span>
+            {% else %}
+                <span class="status success">Confirmed</span>
+            {% endif %}
+        </div>
+
+        <h3 style="margin-top:25px;">Products Ordered</h3>
+
+        {% for item in order.items.all %}
+        <div class="detail-item">
+            <div>
+                <strong>{{ item.product.name }}</strong>
+                <p>Quantity: {{ item.quantity }}</p>
+                <p>Unit Price: ₹{{ item.price|floatformat:2 }}</p>
+            </div>
+
+            <strong>
+                ₹{% widthratio item.price 1 item.quantity %}
+            </strong>
+        </div>
+        {% endfor %}
+
+        <div class="payment-card">
+            <h3>Payment Information</h3>
+
+            {% if order.payment %}
+                <p>
+                    <strong>Payment Method:</strong>
+                    {{ order.payment.get_payment_method_display }}
+                </p>
+
+                <p>
+                    <strong>Payment Status:</strong>
+
+                    {% if order.payment.status == 'success' %}
+                        <span class="status success">Success</span>
+                    {% elif order.payment.status == 'failed' %}
+                        <span class="status failed">Failed</span>
+                    {% else %}
+                        <span class="status pending">Pending</span>
+                    {% endif %}
+                </p>
+
+                {% if order.payment.transaction_id %}
+                    <p>
+                        <strong>Transaction ID:</strong>
+                        {{ order.payment.transaction_id }}
+                    </p>
+                {% endif %}
+            {% else %}
+                <p>Payment information not available.</p>
+            {% endif %}
+        </div>
+
+        <div class="total-section">
+            Total: ₹{{ order.total_price|floatformat:2 }}
+        </div>
+
+        {% if order.status != 'cancelled' %}
+        <form method="POST"
+              action="{% url 'cancel_order' order.id %}"
+              onsubmit="return confirm('Are you sure you want to cancel this order?');">
+            {% csrf_token %}
+            <button type="submit" style="
+                background:#dc2626;
+                color:white;
+                padding:12px 22px;
+                border:none;
+                border-radius:8px;
+                cursor:pointer;
+                margin-top:20px;
+            ">
+                Cancel Order
+            </button>
+        </form>
+        {% else %}
+            <p style="color:#dc2626;font-weight:bold;margin-top:20px;">
+                This order has been cancelled.
+            </p>
+        {% endif %}
+
+        <a href="{% url 'my_orders' %}" class="shop-btn back-btn">
+            Back to My Orders
+        </a>
+
+    </div>
+
+</section>
+
+</body>
+</html>
