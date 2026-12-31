@@ -30,3 +30,5 @@ staticfiles/
 
 # Migrations cache
 *.pyo
+data.json
+*.sqlite3
