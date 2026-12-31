@@ -1,0 +1,185 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | ShopEase</title>
+    <link rel="stylesheet" href="{% static 'storefront/css/style.css' %}">
+
+    <style>
+        .orders-container {
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.06);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .order-total {
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #4f46e5;
+        }
+
+        .payment-info {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 9px;
+            margin-top: 18px;
+            line-height: 1.9;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .success { background: #dcfce7; color: #15803d; }
+        .pending { background: #fef3c7; color: #92400e; }
+        .failed, .cancelled { background: #fee2e2; color: #b91c1c; }
+
+        .empty-orders {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 14px;
+        }
+
+        @media(max-width:600px) {
+            .order-item { flex-direction: column; gap: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="logo">ShopEase.</a>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="{% url 'buyer_cart' %}">My Cart</a>
+    </div>
+</nav>
+
+<section class="orders-container">
+
+    <p class="section-tag">YOUR PURCHASES</p>
+    <h1>My Orders</h1>
+    <p>View your orders and payment information.</p>
+
+    {% if orders %}
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <div class="order-header">
+                <div>
+                    <h3>Order #{{ order.id }}</h3>
+                    <p>{{ order.created_at|date:"d M Y, h:i A" }}</p>
+                    <a href="{% url 'order_detail_page' order.id %}" class="shop-btn">
+                        View Details
+                    </a>
+                </div>
+
+                <div>
+                    {% if order.status == 'cancelled' %}
+                        <span class="status cancelled">Cancelled</span>
+                    {% elif order.status == 'pending' %}
+                        <span class="status pending">Pending</span>
+                    {% else %}
+                        <span class="status success">Confirmed</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h3 style="margin-top:20px;">Order Items</h3>
+
+            {% for item in order.items.all %}
+            <div class="order-item">
+                <div>
+                    <strong>{{ item.product.name }}</strong>
+                    <p>Quantity: {{ item.quantity }}</p>
+                </div>
+
+                <strong>
+                    ₹{% widthratio item.price 1 item.quantity %}
+                </strong>
+            </div>
+            {% endfor %}
+
+            <div class="payment-info">
+                <h3>Payment Information</h3>
+
+                {% if order.payment %}
+                    <p>
+                        <strong>Payment Method:</strong>
+                        {{ order.payment.get_payment_method_display }}
+                    </p>
+
+                    <p>
+                        <strong>Payment Status:</strong>
+
+                        {% if order.payment.status == 'success' %}
+                            <span class="status success">Success</span>
+                        {% elif order.payment.status == 'failed' %}
+                            <span class="status failed">Failed</span>
+                        {% else %}
+                            <span class="status pending">Pending</span>
+                        {% endif %}
+                    </p>
+                {% else %}
+                    <p>Payment information not available for this order.</p>
+                {% endif %}
+            </div>
+
+            <div class="order-total">
+                Total: ₹{{ order.total_price|floatformat:2 }}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-orders">
+            <h2>No Orders Yet!</h2>
+            <p>Your purchased products will appear here.</p>
+            <br>
+            <a href="/" class="shop-btn">Start Shopping</a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+</body>
+</html>

@@ -1,0 +1,149 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | ShopEase</title>
+    <link rel="stylesheet" href="{% static 'storefront/css/style.css' %}">
+    <style>
+        .register-wrapper {
+            min-height: 85vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px 20px;
+        }
+
+        .register-card {
+            width: 100%;
+            max-width: 470px;
+            background: white;
+            padding: 38px;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(0,0,0,.08);
+        }
+
+        .register-card h1 {
+            margin-bottom: 10px;
+            font-size: 30px;
+        }
+
+        .register-card .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .register-card label {
+            display: block;
+            margin: 16px 0 8px;
+            font-weight: 600;
+        }
+
+        .register-card input,
+        .register-card select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .register-card button {
+            width: 100%;
+            margin-top: 25px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .register-footer {
+            text-align: center;
+            margin-top: 22px;
+            color: #777;
+        }
+
+        .register-footer a {
+            color: #4f46e5;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .error-message {
+            background: #fff0f0;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="logo">ShopEase.</a>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="{% url 'login' %}">Login</a>
+    </div>
+</nav>
+
+<section class="register-wrapper">
+    <div class="register-card">
+
+        <p class="section-tag">JOIN SHOPEASE</p>
+        <h1>Create Account</h1>
+        <p class="subtitle">Create your account and start shopping.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="error-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Username</label>
+            <input type="text" name="username"
+                   placeholder="Enter username" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email"
+                   placeholder="Enter email address" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Create password" required>
+
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password"
+                   placeholder="Confirm password" required>
+
+            <label>Account Type</label>
+            <select name="role" required>
+                <option value="">Select account type</option>
+                <option value="buyer">Buyer</option>
+                <option value="seller">Seller</option>
+            </select>
+
+            <button type="submit" class="shop-btn">
+                Create Account
+            </button>
+        </form>
+
+        <div class="register-footer">
+            Already have an account?
+            <a href="{% url 'login' %}">Login</a>
+        </div>
+
+    </div>
+</section>
+
+<footer>
+    <p>© 2026 ShopEase. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

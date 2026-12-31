@@ -1,0 +1,165 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | ShopEase</title>
+    <link rel="stylesheet" href="{% static 'storefront/css/style.css' %}">
+
+    <style>
+        .checkout-container {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 25px;
+        }
+
+        .checkout-card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.07);
+        }
+
+        .checkout-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .checkout-total {
+            text-align: right;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 25px;
+            color: #4f46e5;
+        }
+
+        .payment-option {
+            display: block;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        .payment-option:hover {
+            border-color: #4f46e5;
+            background: #f8f7ff;
+        }
+
+        .payment-option input {
+            margin-right: 10px;
+        }
+
+        .payment-option strong {
+            font-size: 16px;
+        }
+
+        .payment-option p {
+            margin: 8px 0 0 27px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .place-order-btn {
+            display: block;
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: #4f46e5;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .place-order-btn:hover {
+            background: #3730a3;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="/" class="logo">ShopEase.</a>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="{% url 'buyer_cart' %}">My Cart</a>
+    </div>
+</nav>
+
+<div class="checkout-container">
+
+    <h1>Checkout</h1>
+    <p>Review your order before placing it.</p>
+
+    <div class="checkout-card">
+
+        <h2>Order Summary</h2>
+
+        {% for item in items %}
+        <div class="checkout-item">
+            <div>
+                <strong>{{ item.product.name }}</strong>
+                <p>Quantity: {{ item.quantity }}</p>
+            </div>
+
+            <strong>
+                ₹{% widthratio item.product.price 1 item.quantity %}
+            </strong>
+        </div>
+        {% endfor %}
+
+        <div class="checkout-total">
+            Total: ₹{{ total|floatformat:2 }}
+        </div>
+
+        <hr style="margin:25px 0;border:0;border-top:1px solid #eee;">
+
+        <h2>Select Payment Method</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label class="payment-option">
+                <input
+                    type="radio"
+                    name="payment_method"
+                    value="razorpay"
+                    checked
+                    required
+                >
+                <strong>Pay Online - Razorpay</strong>
+                <p>Pay using UPI, Debit Card, Credit Card or Net Banking.</p>
+            </label>
+
+            <label class="payment-option">
+                <input
+                    type="radio"
+                    name="payment_method"
+                    value="cod"
+                    required
+                >
+                <strong>Cash on Delivery</strong>
+                <p>Pay when your order is delivered.</p>
+            </label>
+
+            <button type="submit" class="place-order-btn">
+                Continue to Payment
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+</body>
+</html>

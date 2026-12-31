@@ -17,7 +17,7 @@ def place_order(request):
 
     # cart safe तरीके से लो
     cart, _ = Cart.objects.get_or_create(user=user)
-    items = cart.items.select_related('product').all()
+    items = cart.item.select_related('product').all()
 
     if not items.exists():
         return Response({"error": "Cart is empty"}, status=400)
