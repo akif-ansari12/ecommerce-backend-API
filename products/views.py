@@ -14,10 +14,10 @@ class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
 
     def get_permissions(self):
-        # 👇 create/update/delete सिर्फ seller
+        # 👇 create/update/delete only seller
         if self.action in ['create', 'update', 'partial_update', 'destroy']:
             return [IsSeller()]
-        # 👇 बाकी सब login user देख सकते हैं
+        
         return [permissions.IsAuthenticated()]
 
     def perform_create(self, serializer):
